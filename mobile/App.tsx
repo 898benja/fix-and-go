@@ -154,15 +154,17 @@ function MobileApp() {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
+          columnGap: 12,
         }}
       >
         <Text
           accessibilityRole="header"
-          style={{ color: colors.ink, fontWeight: "900", fontSize: 25 }}
+          style={{ color: colors.ink, fontWeight: "900", fontSize: 25, flexShrink: 0 }}
         >
           FIX<Text style={{ color: "#B67800" }}>&</Text>GO
         </Text>
-        <Text style={s.label}>
+        <Text style={[s.label, { flexShrink: 1, textAlign: "right" }]}>
           {session ? "Santiago, Chile" : "Hecho para tu hogar"}
         </Text>
       </View>
@@ -278,14 +280,17 @@ function MobileApp() {
         </KeyboardAvoidingView>
       )}
       {session && (
-        <View
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          accessibilityLabel="Navegación principal"
           style={{
-            flexDirection: "row",
+            flexGrow: 0,
             backgroundColor: "white",
             borderTopWidth: 1,
             borderColor: colors.border,
-            paddingVertical: 8,
           }}
+          contentContainerStyle={{ paddingVertical: 8, flexDirection: "row" }}
         >
           {tabs.map((t) => (
             <Pressable
@@ -299,7 +304,7 @@ function MobileApp() {
                 setError("");
               }}
               style={{
-                flex: 1,
+                minWidth: 84,
                 alignItems: "center",
                 padding: 10,
                 gap: 3,
@@ -320,6 +325,7 @@ function MobileApp() {
                   color: tab === t.id ? colors.ink : colors.muted,
                   fontSize: 12,
                   fontWeight: tab === t.id ? "800" : "400",
+                  textAlign: "center",
                 }}
               >
                 {t.label}
@@ -336,7 +342,7 @@ function MobileApp() {
               )}
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
       )}
     </SafeAreaView>
   );

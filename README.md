@@ -8,6 +8,16 @@ La [guía del flujo y pagos de prueba del 4 de noviembre](docs/FLUJO_MVP_2026-11
 
 El [índice de entregables](docs/ENTREGABLES.md) reúne Product Vision, Product Backlog, Sprint Backlog, retrospectivas, requisitos no funcionales, pruebas, Docker y manual técnico. Incluye responsables propuestos y distingue implementación de aceptación pendiente.
 
+## Equipo y forma de trabajo
+
+Según la [Product Vision](docs/gestion/PRODUCT_VISION.md), Benjamín Olmedo lleva programación e integración; Felipe Arce y Daniel Baeza apoyan documentación y validación. Las asignaciones específicas deben ser ratificadas por el equipo antes de la entrega final.
+
+El proyecto usa **Scrum adaptado al calendario académico** y Trello como tablero Kanban. La planificación y sus límites constan en [Product Backlog](docs/gestion/PRODUCT_BACKLOG.md), [Sprint Backlog](docs/gestion/SPRINT_BACKLOG.md), [Definition of Done](docs/gestion/PRODUCT_BACKLOG.md#definition-of-done) y [retrospectivas](docs/gestion/RETROSPECTIVAS.md). Las retrospectivas documentales requieren aprobación colectiva para presentarse como actas del equipo.
+
+## Arquitectura
+
+La app Expo/React Native consume la API Django REST Framework. El backend organiza cuentas, catálogo, solicitudes y pagos de prueba; SQLite conserva los datos del entorno local. El [manual técnico](docs/MANUAL_TECNICO.md) describe componentes, variables de entorno, Docker Compose y operación. La cartografía depende de OpenStreetMap y conexión a Internet.
+
 Para Docker: consultar [manual técnico](docs/MANUAL_TECNICO.md), puertos locales 18000/18090 y volumen aislado.
 
 ## Recorrido implementado
