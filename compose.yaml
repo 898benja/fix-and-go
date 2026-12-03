@@ -3,11 +3,11 @@ services:
   backend:
     build: ./backend
     ports:
-      - "127.0.0.1:18000:8000"
+      - "${FIXGO_LAN_IP:-127.0.0.1}:18000:8000"
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Define DJANGO_SECRET_KEY en .env.docker}
       DJANGO_DEBUG: "true"
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,${FIXGO_LAN_IP:-127.0.0.1}
       PAYMENTS_DEMO_ENABLED: "true"
       WEBPAY_INTEGRATION_ENABLED: "true"
       WEBPAY_RETURN_URL: http://localhost:18000/api/v1/webpay/return/

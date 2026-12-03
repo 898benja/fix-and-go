@@ -40,9 +40,8 @@ def nearby(qs, data):
     dx = dy / math.cos(math.radians(max(abs(SOUTH), abs(NORTH))))
     qs = qs.filter(map_visible=True, latitude__range=(lat-dy, lat+dy), longitude__range=(lon-dx, lon+dx))
     rows = []
-    for profile in qs:
-        distance = distance_km(lat, lon, profile.latitude, profile.longitude)
+    for pk, profile_lat, profile_lon in qs.values_list('pk', 'latitude', 'longitude'):
+        distance = distance_km(lat, lon, profile_lat, profile_lon)
         if distance <= radius:
-            profile.distance_km = distance
-            rows.append(profile)
-    return sorted(rows, key=lambda p: (p.distance_km, p.pk))
+            rows.append((pk, distance))
+    return sorted(rows, key=lambda item: (item[1], item[0]))

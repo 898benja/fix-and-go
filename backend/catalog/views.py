@@ -11,7 +11,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from accounts.models import ProviderProfile
-from core.pagination import paginate_queryset
+from core.pagination import StandardPagination, paginate_queryset
 from .models import Category, Commune
 from .geo import NearbyQuery, nearby
 from .serializers import (
@@ -63,7 +63,7 @@ def provider_list(request):
     """
     qs = ProviderProfile.objects.filter(
         is_active=True, verification_status='APPROVED', user__is_active=True,
-    ).select_related('user').prefetch_related('categories', 'communes')
+    )
 
     # Filtro por categoría (slug)
     category_slug = request.query_params.get('category')
@@ -96,22 +96,33 @@ def provider_list(request):
 
     qs = qs.distinct()
 
-    # Anotar promedio de valoración y cantidad de servicios completados
-    qs = qs.annotate(
-        rating_count=Count('user__provider_requests__rating', distinct=True),
-        avg_rating=Avg(
-            'user__provider_requests__rating__score',
-        ),
-        completed_services=Count(
-            'user__provider_requests',
-            filter=models.Q(user__provider_requests__status='COMPLETED'),
-        ),
-    )
+    # Las métricas son costosas sobre todos los candidatos geográficos; se
+    # calculan tras paginar en esa rama. En la lista normal se conservan.
+    def with_metrics(queryset):
+        return queryset.annotate(
+            rating_count=Count('user__provider_requests__rating', distinct=True),
+            avg_rating=Avg('user__provider_requests__rating__score'),
+        )
 
     if any(k in request.query_params for k in ('latitude', 'longitude', 'radius_km')):
         query = NearbyQuery(data=request.query_params)
         query.is_valid(raise_exception=True)
-        qs = nearby(qs, query.validated_data)
+        rows = nearby(qs, query.validated_data)
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(rows, request)
+        if page is None:
+            page = rows
+        ids = [pk for pk, _distance in page]
+        enriched = with_metrics(ProviderProfile.objects.filter(pk__in=ids).prefetch_related('categories', 'communes'))
+        by_id = {item.pk: item for item in enriched}
+        ordered = []
+        for pk, distance in page:
+            full = by_id[pk]
+            full.distance_km = distance
+            ordered.append(full)
+        serializer = ProviderListSerializer(ordered, many=True)
+        return paginator.get_paginated_response(serializer.data)
+    qs = with_metrics(qs.prefetch_related('categories', 'communes'))
     return paginate_queryset(request, qs, ProviderListSerializer)
 
 

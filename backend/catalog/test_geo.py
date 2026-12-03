@@ -32,6 +32,13 @@ class NearbyTests(APITestCase):
         self.assertIsNotNone(response.data['next'])
         self.assertEqual(self.search(page=2,page_size=1).data['results'][0]['id'],self.profiles[1].id)
 
+    def test_geo_page_keeps_categories_communes_and_metrics(self):
+        result=self.search(page_size=1).data['results'][0]
+        self.assertEqual([c['id'] for c in result['categories']],[self.category.pk])
+        self.assertEqual([c['id'] for c in result['communes']],[self.commune.pk])
+        self.assertEqual(result['rating_count'],0)
+        self.assertIsNone(result['avg_rating'])
+
     def test_no_location_is_not_invented_and_private_is_hidden(self):
         p=self.profiles[0];p.map_visible=False;p.save()
         self.assertEqual(self.search().data['count'],1)

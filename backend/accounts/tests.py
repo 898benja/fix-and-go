@@ -18,7 +18,8 @@ class IdentityTests(APITestCase):
         import base64, io
         from PIL import Image
         image = io.BytesIO(); Image.new('RGB',(24,24),'blue').save(image,format='PNG')
-        pdf = b'%PDF-1.4\n' + b'A'*120 + b'\n%%EOF'
+        from pypdf import PdfWriter
+        pdf_buffer=io.BytesIO();writer=PdfWriter();writer.add_blank_page(width=200,height=200);writer.write(pdf_buffer);pdf=pdf_buffer.getvalue()
         return {**self.payload(), 'role':'PROVIDER','display_name':'Prestador demo','phone':'+56912345678',
                 'rut':'12.345.678-5','profession':'Gasfitería','professional_background':'Experiencia en instalaciones',
                 'cv_base64':base64.b64encode(pdf).decode(),'avatar_base64':base64.b64encode(image.getvalue()).decode(),

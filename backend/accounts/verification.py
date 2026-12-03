@@ -2,6 +2,8 @@
 import base64
 import binascii
 import uuid
+import io
+from pypdf import PdfReader
 from django.core.files.base import ContentFile
 from rest_framework import serializers
 
@@ -40,6 +42,15 @@ class VerificationInput(serializers.Serializer):
             raise serializers.ValidationError('Adjunta un PDF válido.')
         if not content.startswith(b'%PDF-') or len(content) > 3 * 1024 * 1024 or len(content) < 100:
             raise serializers.ValidationError('El CV debe ser un PDF de hasta 3 MB.')
+        if not content.rstrip().endswith(b'%%EOF') or b'startxref' not in content[-4096:]:
+            raise serializers.ValidationError('Adjunta un PDF válido.')
+        try:
+            reader = PdfReader(io.BytesIO(content), strict=True)
+            if not reader.pages or not reader.trailer.get('/Root'):
+                raise ValueError('PDF sin páginas o catálogo')
+            _ = reader.pages[0].mediabox
+        except Exception:
+            raise serializers.ValidationError('Adjunta un PDF válido.')
         return content
 
 

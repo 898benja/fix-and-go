@@ -121,6 +121,7 @@ class ProviderProfile(models.Model):
         indexes = [
             models.Index(fields=['is_active'], name='idx_provider_active'),
             models.Index(fields=['map_visible', 'latitude', 'longitude'], name='idx_provider_map'),
+            models.Index(fields=['is_active', 'verification_status', 'map_visible', 'latitude', 'longitude'], name='idx_provider_filter_geo'),
         ]
         constraints = [
             models.UniqueConstraint(fields=['rut'], condition=~models.Q(rut=''), name='unique_provider_rut'),
